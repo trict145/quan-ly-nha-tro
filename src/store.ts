@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { AppState, Room } from './types'
 import { thisPeriod } from './lib/util'
+import { rentDebts } from './lib/rent'
 export type Store = {
   s: AppState
   update: (fn: (s: AppState) => AppState) => void
@@ -27,6 +28,6 @@ export const roomStatus = (s: AppState, r: Room) => {
   const busy = headcount(s, r) > 0
   const power = powerState(s, r)
   // unread / due chỉ dùng để cảnh báo trên phòng đang ở; phòng trống chỉ ghi "Trống"
-  return { busy, power, unread: busy && power === 'unbilled', due: busy && power === 'unpaid' }
+  return { busy, power, unread: busy && power === 'unbilled', due: busy && power === 'unpaid', rentDue: rentDebts(s, r.id).length > 0 }
 }
-export const UNBILLED = 'Chưa chốt tiền điện', UNPAID = 'Chưa đóng tiền điện'
+export const UNBILLED = 'Chưa chốt tiền điện', UNPAID = 'Chưa đóng tiền điện', RENT_UNPAID = 'Chưa đóng tiền trọ'

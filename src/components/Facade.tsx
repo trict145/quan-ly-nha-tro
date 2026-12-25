@@ -28,7 +28,7 @@ export default function Facade({ area, active }: { area: Area; active: number })
             {rooms.map(r => {
               const st = roomStatus(s, r), n = headcount(s, r)
               const label = st.unread ? UNBILLED : st.due ? UNPAID : st.busy ? 'Đang ở' : 'Trống'
-              return <button key={r.id} onClick={() => openRoom(r.id)} aria-label={`Phòng ${r.code}, ${label}${n ? `, ${n} người` : ''}`}
+              return <button key={r.id} onClick={() => openRoom(r.id)} aria-label={`Phòng ${r.code}, ${label}${st.rentDue ? ', nợ tiền trọ' : ''}${n ? `, ${n} người` : ''}`}
                 className={`flex aspect-square min-w-0 self-stretch flex-col items-center justify-center gap-0.5 rounded-2xl border-2 p-1 leading-tight active:scale-95 ${st.unread ? 'bg-warnbg border-warnline text-warn' : st.due ? 'bg-duebg border-dueline text-due' : st.busy ? 'bg-busybg border-busyline text-busy' : 'bg-free border-line text-ink'}`}>
                 <span aria-hidden className="flex items-end gap-1.5">
                   <span className="relative h-7 w-[18px] rounded-t-md bg-[#8a5527]"><i className="absolute right-[3px] top-[15px] h-1 w-1 rounded-full bg-[#fcd34d]" /></span>
@@ -37,6 +37,7 @@ export default function Facade({ area, active }: { area: Area; active: number })
                 <b className="text-2xl text-ink">{r.code}</b>
                 <span className={`text-center font-bold leading-tight ${st.unread || st.due ? 'text-[13px]' : 'whitespace-nowrap text-[15px]'}`}>{label}</span>
                 {n > 0 && <span className="whitespace-nowrap text-sm font-semibold text-ink">{n} người</span>}
+                {st.rentDue && <span className="whitespace-nowrap rounded bg-rent px-1 text-[12px] font-bold leading-[18px] text-white">Nợ tiền trọ</span>}
               </button>
             })}
           </div>

@@ -35,6 +35,13 @@ export function seed(): AppState {
     ...buildLayout('A', rooms.slice(0, 8).map(r => r.id), 'facing'),
     ...buildLayout('B', rooms.slice(8).map(r => r.id), 'back')
   ]
-  return { version: 1, layoutVertical: true, sample: true, unitPrice: 3500, areas, rooms, blocks, tenants, stays, readings }
+  // Giá trọ mẫu; tháng này vài phòng đã đóng
+  const prices: Record<string, number> = { A: 2500000, B: 2800000 }
+  for (const r of rooms) { r.rent = prices[r.areaId]; r.rentFrom = now }
+  const rentBills = occupied.map(rid => {
+    const r = rooms.find(x => x.id === rid)!
+    return { id: `r${rid}`, roomId: rid, roomCode: r.code, period: now, rent: r.rent!, fees: [], paid: doneNow.includes(rid) || rid === 'A2' }
+  })
+  return { rentBills, version: 1, layoutVertical: true, sample: true, unitPrice: 3500, areas, rooms, blocks, tenants, stays, readings }
 }
-export const emptyState = (): AppState => ({ version: 1, layoutVertical: true, sample: false, unitPrice: 3500, areas: [{ id: 'A', name: 'Dãy A' }], rooms: [], blocks: [], tenants: [], stays: [], readings: [] })
+export const emptyState = (): AppState => ({ version: 1, layoutVertical: true, sample: false, unitPrice: 3500, areas: [{ id: 'A', name: 'Dãy A' }], rooms: [], blocks: [], tenants: [], stays: [], readings: [], rentBills: [] })

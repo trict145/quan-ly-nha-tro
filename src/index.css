@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 /* Giao diện sáng duy nhất: nền xám rất nhạt, thẻ trắng nổi khối, chữ to cho người lớn tuổi */
-:root{--bg:244 247 251;--card:255 255 255;--ink:15 23 42;--mute:71 85 105;--line:214 223 235;--accent:29 86 204;--onaccent:255 255 255;--busy:20 83 45;--busybg:232 248 240;--busyline:22 163 74;--warn:124 62 6;--warnbg:255 244 229;--warnline:245 158 11;--due:153 27 27;--duebg:255 232 224;--dueline:220 72 30;--free:241 245 249;--freeline:148 163 184;--bad:185 28 28;color-scheme:light}
+:root{--bg:244 247 251;--card:255 255 255;--ink:15 23 42;--mute:71 85 105;--line:214 223 235;--accent:29 86 204;--onaccent:255 255 255;--busy:20 83 45;--busybg:232 248 240;--busyline:22 163 74;--warn:124 62 6;--warnbg:255 244 229;--warnline:245 158 11;--due:153 27 27;--duebg:255 232 224;--dueline:220 72 30;--rent:91 33 182;--rentbg:242 236 254;--rentline:139 92 246;--free:241 245 249;--freeline:148 163 184;--bad:185 28 28;color-scheme:light}
 body{@apply bg-bg text-ink font-sans antialiased text-base;}
 @layer components{
  .btn{@apply inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card px-4 min-h-[52px] text-base font-semibold shadow-soft active:translate-y-px disabled:opacity-40;}

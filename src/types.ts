@@ -11,7 +11,13 @@ export type Room = {
   headcount: number | null   // số người khai báo (kể cả chưa nhập hồ sơ)
   deleted?: boolean          // xóa mềm để giữ lịch sử
   floor?: number             // tầng, dùng cho dãy nhiều tầng
+  rent?: number              // tiền trọ / tháng đang áp dụng
+  fees?: Fee[]               // phụ phí cố định hằng tháng (rác, nước, xe…)
+  rentFrom?: string          // kỳ bắt đầu tính tiền trọ (YYYY-MM)
 }
+export type Fee = { name: string; amount: number }
+/** Tiền trọ một phòng trong một tháng: chốt theo giá lúc tạo, đổi giá sau không sửa tháng cũ */
+export type RentBill = { id: string; roomId: string; roomCode: string; period: string; rent: number; fees: Fee[]; paid: boolean }
 export type BlockKind = 'room' | 'corridor' | 'wall' | 'stairs'
 export type Side = 'up' | 'right' | 'down' | 'left'
 export type LayoutBlock = {
@@ -29,4 +35,5 @@ export type AppState = {
   version: 1; sample: boolean; layoutVertical?: boolean; unitPrice: number
   areas: Area[]; rooms: Room[]; blocks: LayoutBlock[]
   tenants: Tenant[]; stays: StayHistory[]; readings: ElectricReading[]
+  rentBills?: RentBill[]     // không có trong dữ liệu cũ
 }

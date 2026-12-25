@@ -40,7 +40,9 @@ export default function FloorPlan({ areaId, edit }: { areaId: string; edit: bool
   const unit = Math.round(Math.max(58, Math.min(92, (width - 4 - fixed.slice(0, used).reduce((a, v) => a + v, 0)) / flex)) * zoom)
   const xs = [0]; fixed.forEach(v => xs.push(xs[xs.length - 1] + (v ? Math.round(v * zoom) : unit)))
   const left = (c: number) => c <= cols ? xs[c] : xs[cols] + (c - cols) * unit
-  const row = Math.round(72 * Math.max(zoom, 1)) // thu nhỏ chỉ hẹp lại, giữ chiều cao cho tên
+  // Có phòng nợ trọ thì hàng cao thêm để đủ chỗ cho nhãn
+  const extraRow = blocks.some(b => { const r = s.rooms.find(x => x.id === b.roomId); return r && roomStatus(s, r).rentDue }) ? 10 : 0
+  const row = Math.round((72 + extraRow) * Math.max(zoom, 1)) // thu nhỏ chỉ hẹp lại, giữ chiều cao cho tên
   const colAt = (px: number) => { let best = 0; for (let c = 1; c <= 40; c++) if (Math.abs(left(c) - px) < Math.abs(left(best) - px)) best = c; return best }
   const setBlocks = (fn: (b: LayoutBlock[]) => LayoutBlock[]) => update(st => ({ ...st, blocks: fn(st.blocks), areas: st.areas.map(a => a.id === areaId ? { ...a, custom: true } : a) }))
   const change = (b: LayoutBlock) => fits(b, s.blocks) ? setBlocks(all => all.map(o => o.id === b.id ? b : o)) : toast('Chỗ đó đã có khối khác hoặc vượt khung.')
@@ -91,6 +93,7 @@ export default function FloorPlan({ areaId, edit }: { areaId: string; edit: bool
                     </>
                   })()}
                   {(st?.unread || st?.due) && <span className="mt-0.5 shrink-0 text-[13px] font-bold leading-tight">{st.unread ? UNBILLED : UNPAID}</span>}
+                  {st?.rentDue && <span className="mt-0.5 shrink-0 whitespace-nowrap rounded bg-rent px-1 text-[11px] font-bold leading-[18px] text-white">{width < 92 ? 'Nợ trọ' : 'Nợ tiền trọ'}</span>}
                   {b.door && <i className={`absolute flex items-center justify-center bg-[#6b3f1d] text-[12px] font-bold not-italic tracking-wide text-white ${DOOR[b.door]}`} style={b.door === 'left' || b.door === 'right' ? { writingMode: 'vertical-rl' } : undefined}>CỬA</i>}
                 </> : b.kind === 'corridor' && b.h >= 4 && tall ? <span className="relative z-[1] flex h-full w-full flex-col items-center justify-between py-1.5 text-accent">
                   <span className="rounded-md bg-card px-0.5 py-1 text-[12px] font-bold leading-tight text-ink">Cuối<br />dãy</span>

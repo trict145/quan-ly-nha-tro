@@ -60,10 +60,11 @@ export function Bars({ data }: { data: { label: string; value: number; tip: stri
     </div>
   )
 }
-export function Badge({ busy, unread, due }: { busy: boolean; unread: boolean; due?: boolean }) {
+export function Badge({ busy, unread, due, rentDue }: { busy: boolean; unread: boolean; due?: boolean; rentDue?: boolean }) {
   return <span className="flex flex-wrap gap-1 text-xs font-medium">
     <span className={`rounded px-1.5 py-0.5 ${busy ? 'bg-busybg text-busy' : 'border border-dashed border-freeline bg-free text-ink'}`}>{busy ? 'Đang ở' : 'Còn trống'}</span>
     {unread && <span className="rounded bg-warnbg px-1.5 py-0.5 text-warn">Chưa chốt tiền điện</span>}
     {due && <span className="rounded bg-duebg px-1.5 py-0.5 text-due">Chưa đóng tiền điện</span>}
+    {rentDue && <span className="rounded bg-rentbg px-1.5 py-0.5 text-rent">Nợ tiền trọ</span>}
   </span>
 }

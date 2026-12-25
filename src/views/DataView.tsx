@@ -18,7 +18,7 @@ export default function DataView() {
     try {
       const j = JSON.parse(await file.text())
       const st = j.state as AppState
-      if (j.app !== 'quan-ly-nha-tro' || st?.version !== 1 || !['areas', 'rooms', 'blocks', 'tenants', 'stays', 'readings'].every(k => Array.isArray((st as any)[k])) || !st.areas.length) throw 0
+      if (j.app !== 'quan-ly-nha-tro' || st?.version !== 1 || !['areas', 'rooms', 'blocks', 'tenants', 'stays', 'readings'].every(k => Array.isArray((st as any)[k])) || !st.areas.length || (st.rentBills !== undefined && !Array.isArray(st.rentBills))) throw 0
       const photos = Object.fromEntries(Object.entries(j.photos ?? {}).filter(([, v]) => typeof v === 'string' && v.startsWith('data:image/'))) as Record<string, string>
       if (j.noPhotos) for (const t of st.tenants) for (const k of [t.cccdFront, t.cccdBack]) if (k) { const v = await repo.getPhoto(k).catch(() => null); if (v) photos[k] = v }
       ask(`Khôi phục ${st.rooms.length} phòng, ${st.tenants.length} hồ sơ? Toàn bộ dữ liệu hiện tại sẽ bị thay thế.`, 'Khôi phục', async () => {
@@ -33,7 +33,7 @@ export default function DataView() {
     <DriveCard />
     <div className="card space-y-2">
       <b>Xuất báo cáo Excel</b>
-      <p className="text-sm text-mute">3 sheet: danh sách phòng, tiền điện theo tháng, lịch sử cư trú. Tệp có tên và số điện thoại người thuê.</p>
+      <p className="text-sm text-mute">3 sheet: danh sách phòng, thu tiền theo tháng, lịch sử cư trú. Tệp có tên và số điện thoại người thuê.</p>
       <ExcelButton />
     </div>
     <div className="card space-y-2">

@@ -5,10 +5,12 @@ import { styleOf, floorsOf, floorOf } from '../lib/rooms'
 import AreaSettings from '../components/AreaSettings'
 import { Icon } from '../components/Icon'
 import { Badge } from '../components/ui'
-import { useStore, liveRooms, roomStatus, headcount, activeStays, UNBILLED, UNPAID } from '../store'
+import { useStore, liveRooms, roomStatus, headcount, activeStays, UNBILLED, UNPAID, RENT_UNPAID } from '../store'
+import { rentDebts, billSum } from '../lib/rent'
+import { fmtPeriod, money } from '../lib/util'
 
-type Filter = 'free' | 'busy' | 'unbilled' | 'unpaid'
-const FILTERS: Record<Filter, string> = { free: 'Phòng còn trống', busy: 'Phòng đang ở', unbilled: 'Chưa chốt tiền điện', unpaid: 'Chưa đóng tiền điện' }
+type Filter = 'free' | 'busy' | 'unbilled' | 'unpaid' | 'rent'
+const FILTERS: Record<Filter, string> = { free: 'Phòng còn trống', busy: 'Phòng đang ở', unbilled: 'Chưa chốt tiền điện', unpaid: 'Chưa đóng tiền điện', rent: RENT_UNPAID }
 
 export default function RoomsView() {
   const { s, openRoom } = useStore()
@@ -26,6 +28,7 @@ export default function RoomsView() {
   const busy = all.filter(r => roomStatus(s, r).busy).length
   const unbilled = all.filter(r => roomStatus(s, r).power === 'unbilled').length
   const owing = all.filter(r => roomStatus(s, r).power === 'unpaid').length
+  const rentOwing = all.filter(r => roomStatus(s, r).rentDue).length
   const people = all.reduce((a, r) => a + headcount(s, r), 0)
 
   const pick = (k: Filter) => { setFilter(filter === k ? null : k); setEdit(false) }
@@ -38,7 +41,7 @@ export default function RoomsView() {
             className={`flex min-w-0 items-center justify-center rounded-2xl border-2 px-1 py-2 shadow-soft active:scale-95 ${c} ${filter === k ? 'ring-4 ring-accent' : filter ? 'opacity-60' : ''}`}>
             <span className="text-base font-bold leading-tight">{l} <span className="text-[28px] tabular-nums">{v}</span> {unit}</span></button>)}
         <div className="col-span-2 rounded-2xl border-2 border-warnline bg-card p-1 shadow-soft">
-          {([['unbilled', UNBILLED, unbilled, 'bg-warnbg text-warn'], ['unpaid', UNPAID, owing, 'bg-duebg text-due']] as const).map(([k, l, v, c]) =>
+          {([['unbilled', UNBILLED, unbilled, 'bg-warnbg text-warn'], ['unpaid', UNPAID, owing, 'bg-duebg text-due'], ['rent', RENT_UNPAID, rentOwing, 'bg-rentbg text-rent']] as const).map(([k, l, v, c]) =>
             <button key={k} aria-pressed={filter === k} onClick={() => pick(k)}
               className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl px-3 text-left font-bold leading-tight active:scale-[.98] [&+&]:mt-1 ${c} ${filter === k ? 'ring-4 ring-accent' : filter ? 'opacity-60' : ''}`}>
               <span className="text-base">{l}:</span><span className="whitespace-nowrap text-base"><span className="text-2xl tabular-nums">{v}</span> phòng ›</span></button>)}
@@ -81,7 +84,7 @@ export default function RoomsView() {
 /** Danh sách lọc theo thẻ thống kê: gồm phòng của mọi dãy, khớp với con số trên thẻ */
 function FilteredList({ filter, onClear }: { filter: Filter; onClear: () => void }) {
   const { s, openRoom } = useStore()
-  const match = liveRooms(s).filter(r => { const st = roomStatus(s, r); return filter === 'free' ? !st.busy : filter === 'busy' ? st.busy : st.power === filter })
+  const match = liveRooms(s).filter(r => { const st = roomStatus(s, r); return filter === 'free' ? !st.busy : filter === 'busy' ? st.busy : filter === 'rent' ? st.rentDue : st.power === filter })
   return <div className="space-y-2">
     <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-accent bg-accent/10 p-2 pl-3">
       <h2 className="text-base font-bold leading-tight">{FILTERS[filter]} ({match.length})</h2>
@@ -100,7 +103,8 @@ function FilteredList({ filter, onClear }: { filter: Filter; onClear: () => void
             <span className="min-w-0 flex-1"><b className="block text-[22px]">{r.code}</b>
               <span className="block text-base">{n ? `${n} người · ${names[0] ?? 'chưa có hồ sơ'}${names.length > 1 ? ` và ${names.length - 1} người khác` : ''}` : 'Còn trống'}</span>
               {filter === 'unbilled' && <span className="block text-base font-bold text-warn">{UNBILLED}</span>}
-              {filter === 'unpaid' && <span className="block text-base font-bold text-due">{UNPAID}{!st.busy && ' (phòng đã trả)'}</span>}</span>
+              {filter === 'unpaid' && <span className="block text-base font-bold text-due">{UNPAID}{!st.busy && ' (phòng đã trả)'}</span>}
+              {filter === 'rent' && rentDebts(s, r.id).map(b => <span key={b.id} className="block text-base font-bold text-rent">Tiền trọ {fmtPeriod(b.period)}: {money(billSum(b))}</span>)}</span>
             <span className="text-2xl text-mute" aria-hidden>›</span>
           </button></li>
         })}</ul>

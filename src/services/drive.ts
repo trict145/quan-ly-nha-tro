@@ -22,7 +22,7 @@ export const errorText = (e?: string) => ERR[e ?? ''] ?? ERR.network
 
 /** Chữ ký phần dữ liệu cần theo dõi: tiền điện và khách thuê */
 export const signature = (s: AppState) => {
-  const t = JSON.stringify([s.readings, s.tenants, s.stays]); let h = 5381
+  const t = JSON.stringify([s.readings, s.tenants, s.stays, s.rentBills]); let h = 5381
   for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0
   return `${t.length}.${h}`
 }

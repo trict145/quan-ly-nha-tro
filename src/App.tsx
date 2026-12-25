@@ -8,6 +8,7 @@ import { openAccountData } from './services/localRepo'
 import type { Account } from './services/localAuth'
 import { seed, emptyState } from './db/seed'
 import { migrate } from './lib/layout'
+import { syncRent } from './lib/rent'
 import { Icon, IconName } from './components/Icon'
 import type { AppState } from './types'
 import RoomsView from './views/RoomsView'
@@ -17,7 +18,7 @@ import DataView from './views/DataView'
 import RoomSheet from './components/RoomSheet'
 import { Sheet } from './components/ui'
 
-const TABS = [['rooms', 'Phòng', 'house'], ['power', 'Tiền điện', 'bulb'], ['history', 'Lịch sử cư trú', 'book'], ['data', 'Dữ liệu', 'save']] as const
+const TABS = [['rooms', 'Phòng', 'house'], ['power', 'Thu tiền', 'money'], ['history', 'Lịch sử cư trú', 'book'], ['data', 'Dữ liệu', 'save']] as const
 
 export default function App() {
   const [user, setUser] = useState<Awaited<ReturnType<typeof auth.current>>>(null)
@@ -51,9 +52,9 @@ function Main({ account, viewing, onBack, email, onLogout }: { account: string; 
   const load = useCallback(() => {
     setFailed(null)
     const t = new Promise<never>((_, no) => setTimeout(() => no(new Error('timeout')), isCloud ? 20000 : 3000))
-    Promise.race([repo.load(), t]).then(v => setS(v ? migrate(v) : isCloud ? emptyState() : fresh())).catch(() => {
+    Promise.race([repo.load(), t]).then(v => setS(syncRent(v ? migrate(v) : isCloud ? emptyState() : fresh()))).catch(() => {
       // Cloud: tải lỗi thì KHÔNG dựng dữ liệu thay thế, tránh ghi đè lên máy chủ
-      if (isCloud) setFailed('load'); else { setVolatile(true); setS(fresh()) }
+      if (isCloud) setFailed('load'); else { setVolatile(true); setS(syncRent(fresh())) }
     })
   }, [])
   useEffect(load, [load])
@@ -64,9 +65,9 @@ function Main({ account, viewing, onBack, email, onLogout }: { account: string; 
   if (!s) return <p className="p-6 text-mute">Đang mở dữ liệu…</p>
   const store = {
     s, viewingAsAdmin: !!viewing, toast, openRoom: setRoom, drive,
-    update: (fn: (x: AppState) => AppState) => setS(x => fn(x!)),
+    update: (fn: (x: AppState) => AppState) => setS(x => syncRent(fn(x!))),
     ask: (m: string, ok: string, fn: () => void) => setConfirm({ msg: m, ok, fn }),
-    reset: (n: AppState) => { setS(migrate(n)); setRoom(null); setEpoch(e => e + 1) }
+    reset: (n: AppState) => { setS(syncRent(migrate(n))); setRoom(null); setEpoch(e => e + 1) }
   }
   return <Ctx.Provider value={store}>
     <div className="mx-auto max-w-3xl px-4 pb-36 pt-2">

@@ -21,7 +21,7 @@ export default function DriveCard() {
     <button role="switch" aria-checked={drive.auto} className="flex w-full items-center justify-between gap-3 rounded-xl border-2 border-line p-3 text-left" onClick={() => {
       drive.setAuto(!drive.auto); if (!drive.auto && s.sample) toast('Đang là dữ liệu mẫu nên chưa tự gửi. Bấm “Xóa trắng” để nhập dữ liệu thật.')
     }}>
-      <span className="text-base font-semibold">Tự động sao lưu khi chốt tiền điện hoặc đổi khách thuê</span>
+      <span className="text-base font-semibold">Tự động sao lưu khi thu tiền hoặc đổi khách thuê</span>
       <span className="flex shrink-0 flex-col items-center gap-1">
         <span className={`relative h-9 w-16 rounded-full ${drive.auto ? 'bg-busyline' : 'bg-freeline'}`}><span className={`absolute top-1 h-7 w-7 rounded-full bg-white shadow ${drive.auto ? 'left-8' : 'left-1'}`} /></span>
         <b className="text-sm">{drive.auto ? 'BẬT' : 'TẮT'}</b>

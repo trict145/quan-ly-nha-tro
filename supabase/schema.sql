@@ -94,6 +94,24 @@ create policy admin_own on public.settings for all to authenticated
 grant select, insert, update, delete on public.settings to authenticated;
 revoke all on public.settings from anon;
 
+-- ===== Tiền trọ theo phòng (dự án đã tạo trước đó: chỉ chạy đoạn này) =====
+alter table public.rooms add column if not exists rent numeric, add column if not exists fees jsonb, add column if not exists rent_from text;
+create table if not exists public.rent_bills (
+  owner uuid not null default auth.uid() references auth.users (id),
+  id text not null,
+  room_id text not null, room_code text not null, period text not null check (period ~ '^\d{4}-(0[1-9]|1[0-2])$'),
+  rent numeric not null default 0, fees jsonb not null default '[]', paid boolean not null default false,
+  unique (owner, room_id, period),
+  foreign key (owner, room_id) references public.rooms (owner, id),
+  primary key (owner, id)
+);
+alter table public.rent_bills enable row level security;
+drop policy if exists admin_own on public.rent_bills;
+create policy admin_own on public.rent_bills for all to authenticated
+  using (owner = auth.uid() and public.is_admin()) with check (owner = auth.uid() and public.is_admin());
+grant select, insert, update, delete on public.rent_bills to authenticated;
+revoke all on public.rent_bills from anon;
+
 -- Kho ảnh CCCD: riêng tư, mỗi Admin một thư mục
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('cccd', 'cccd', false, 2097152, array['image/jpeg']);
