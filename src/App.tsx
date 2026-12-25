@@ -9,6 +9,7 @@ import type { Account } from './services/localAuth'
 import { seed, emptyState } from './db/seed'
 import { migrate } from './lib/layout'
 import { syncRent } from './lib/rent'
+import { SOLO } from './solo'
 import { Icon, IconName } from './components/Icon'
 import type { AppState } from './types'
 import RoomsView from './views/RoomsView'
@@ -21,6 +22,11 @@ import { Sheet } from './components/ui'
 const TABS = [['rooms', 'Phòng', 'house'], ['power', 'Thu tiền', 'money'], ['history', 'Lịch sử cư trú', 'book'], ['data', 'Dữ liệu', 'save']] as const
 
 export default function App() {
+  if (SOLO) return <Main account="main" onBack={() => {}} onLogout={() => {}} />
+  return <Accounts />
+}
+
+function Accounts() {
   const [user, setUser] = useState<Awaited<ReturnType<typeof auth.current>>>(null)
   const [viewing, setViewing] = useState<Account | null>(null)
   const [guest, setGuest] = useState(false)
@@ -70,10 +76,10 @@ function Main({ account, viewing, onBack, email, onLogout }: { account: string; 
     reset: (n: AppState) => { setS(syncRent(migrate(n))); setRoom(null); setEpoch(e => e + 1) }
   }
   return <Ctx.Provider value={store}>
-    <div className="mx-auto max-w-3xl px-4 pb-36 pt-2">
+    <div className="mx-auto max-w-3xl px-4 pb-36 pt-[calc(.5rem+env(safe-area-inset-top))]">
       <header className="mb-2 flex items-center justify-between gap-2">
         <h1 className="flex items-center gap-1.5 whitespace-nowrap text-xl font-bold"><Icon name="house" size={28} />Quản lý nhà trọ</h1>
-        <button className="btn !min-h-[40px] shrink-0 !px-3 !text-sm" onClick={onLogout}>{email ? 'Đăng xuất' : 'Khóa / Đăng nhập'}</button>
+        {!SOLO && <button className="btn !min-h-[40px] shrink-0 !px-3 !text-sm" onClick={onLogout}>{email ? 'Đăng xuất' : 'Khóa / Đăng nhập'}</button>}
       </header>
       {viewing && <div className="mb-2 flex items-center gap-2 rounded-2xl border-2 border-accent bg-accent/10 p-2">
         <button className="btn-p shrink-0 !min-h-[44px] !px-3" onClick={onBack}>‹ Tài khoản</button>
