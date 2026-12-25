@@ -29,9 +29,9 @@ export default function DataView() {
   }
   const wipe = (next: AppState, msg: string, ok: string) => ask(msg, ok, async () => { await repo.replaceAll(next, {}); reset(next) })
   return <div className="space-y-3">
-    <p className="card text-sm">{isCloud ? 'Chế độ Cloud: dữ liệu lưu trên Supabase, ảnh CCCD ở kho riêng tư.' : SOLO ? 'Dữ liệu lưu ngay trong điện thoại này, không cần mạng.' : 'Chế độ dùng thử: dữ liệu chỉ nằm trên thiết bị này.'}</p>
+    <p className="card text-sm">{isCloud ? 'Chế độ Cloud: dữ liệu lưu trên Supabase, ảnh CCCD ở kho riêng tư.' : SOLO ? 'Dữ liệu lưu ngay trong điện thoại này, không cần mạng. Có mạng thì gửi bản sao lên Drive (không gửi ảnh CCCD).' : 'Chế độ dùng thử: dữ liệu chỉ nằm trên thiết bị này.'}</p>
     {!viewingAsAdmin && !SOLO && <AccountCard />}
-    {!SOLO && <DriveCard />}
+    <DriveCard />
     <div className="card space-y-2">
       <b>Xuất báo cáo Excel</b>
       <p className="text-sm text-mute">3 sheet: danh sách phòng, thu tiền theo tháng, lịch sử cư trú. Tệp có tên và số điện thoại người thuê.</p>

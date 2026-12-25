@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../store'
 import { errorText, isPreview } from '../services/drive'
 import { isCloud } from '../services'
+import { SOLO, phoneName, setPhoneName } from '../solo'
 
 const when = (ms: number) => {
   const d = new Date(ms), p = (n: number) => String(n).padStart(2, '0')
@@ -10,6 +11,7 @@ const when = (ms: number) => {
 export default function DriveCard() {
   const { drive, s, toast } = useStore()
   const [key, setKey] = useState(drive.key)
+  const [name, setName] = useState(phoneName)
   const [edit, setEdit] = useState(!drive.key)
   const st = drive.status
   return <div className="card space-y-3">
@@ -29,9 +31,10 @@ export default function DriveCard() {
     </button>
     {drive.auto && drive.pending && !drive.busy && <p className="text-sm text-mute">Có thay đổi mới, sắp gửi…</p>}
     {!isCloud && (edit
-      ? <form className="space-y-2" onSubmit={e => { e.preventDefault(); drive.setKey(key.trim()); setEdit(!key.trim()); toast('Đã lưu mã sao lưu') }}>
-        <label className="block"><span className="lbl">Mã sao lưu (Admin nhập một lần, trùng BACKUP_SECRET)</span><input className="inp" type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} /></label>
-        <button className="btn">Lưu mã</button>
+      ? <form className="space-y-2" onSubmit={e => { e.preventDefault(); setPhoneName(name); drive.setKey(key.trim()); if (SOLO && key.trim()) drive.setAuto(true); setEdit(!key.trim()); toast(SOLO ? 'Đã lưu. Tự động sao lưu đã bật' : 'Đã lưu mã sao lưu') }}>
+        {SOLO && <label className="block"><span className="lbl">Tên máy (ví dụ: Máy cô Ba)</span><input className="inp" value={name} onChange={e => setName(e.target.value)} /></label>}
+        <label className="block"><span className="lbl">{SOLO ? 'Mã sao lưu (nhập một lần)' : 'Mã sao lưu (Admin nhập một lần, trùng BACKUP_SECRET)'}</span><input className="inp" type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} /></label>
+        <button className="btn">{SOLO ? 'Lưu và bật tự động' : 'Lưu mã'}</button>
       </form>
       : <button className="text-accent underline" onClick={() => setEdit(true)}>Đổi mã sao lưu</button>)}
     <p className="text-sm text-mute">{isPreview() ? 'Đây là bản xem thử nên chưa gửi được lên Drive. ' : ''}Gửi dữ liệu và tệp Excel. Không gửi ảnh CCCD.</p>

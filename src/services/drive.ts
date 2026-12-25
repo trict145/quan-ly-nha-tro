@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AppState } from '../types'
 import { buildWorkbook } from '../lib/excel'
 import { accessToken, isCloud } from './index'
+import { SOLO, phoneLabel } from '../solo'
 
 export type DriveStatus = { at: number; ok: boolean; auto: boolean; error?: string }
 type Cfg = { auto: boolean; key: string; status: DriveStatus | null; sig: string }
@@ -36,7 +37,7 @@ async function send(s: AppState, key: string, label: string): Promise<string | u
       method: 'POST', signal: AbortSignal.timeout(40000),
       headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : { 'x-backup-key': encodeURIComponent(key) }) },
       // Không gửi ảnh CCCD lên Drive
-      body: JSON.stringify({ json: JSON.stringify({ app: 'quan-ly-nha-tro', state: s, photos: {}, noPhotos: true }), xlsx: b64(buildWorkbook(s)), label })
+      body: JSON.stringify({ json: JSON.stringify({ app: 'quan-ly-nha-tro', state: s, photos: {}, noPhotos: true }), xlsx: b64(buildWorkbook(s)), label: SOLO ? phoneLabel() : label })
     })
     const out = await r.json().catch(() => null)
     return r.ok && out?.ok ? undefined : (out?.error ?? (r.status === 413 ? 'too_large' : 'network'))
