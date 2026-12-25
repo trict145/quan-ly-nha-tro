@@ -5,7 +5,7 @@ Trên Drive tạo thư mục (ví dụ "Sao lưu nhà trọ"), KHÔNG chia sẻ 
 Tự đặt một mã bí mật dài ít nhất 24 ký tự ngẫu nhiên.
 
 **2. Dán mã vào Apps Script**
-Vào script.google.com > Dự án mới > xóa hết > dán `google/Code.gs` > điền FOLDER_ID và SECRET > Lưu.
+Vào script.google.com > Dự án mới > xóa hết > dán `google/Code.gs` > kiểm tra FOLDER_ID > Lưu. Vào Cài đặt dự án > Thuộc tính tập lệnh > thêm `BACKUP_SECRET` = mã bí mật.
 Chọn hàm `kiemTra` > Chạy > cấp quyền cho chính tài khoản của mình.
 
 **3. Triển khai Web App**

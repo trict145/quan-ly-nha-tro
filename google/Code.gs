@@ -1,14 +1,14 @@
-// ===== SỬA 2 DÒNG NÀY =====
-var FOLDER_ID = 'DAN_FOLDER_ID_VAO_DAY';      // phần cuối địa chỉ thư mục Drive, sau /folders/
-var SECRET    = 'DAN_CHUOI_BI_MAT_VAO_DAY';   // giống hệt BACKUP_SECRET trên Vercel
-// ==========================
+// Thư mục Drive nhận bản sao lưu
+var FOLDER_ID = '1TDOdyUYnbSNl6pJRmrBVai33gylcT6NZ';
+// Mã bí mật đặt ở Cài đặt dự án > Thuộc tính tập lệnh, tên BACKUP_SECRET (giống trên Vercel)
+var SECRET = PropertiesService.getScriptProperties().getProperty('BACKUP_SECRET') || '';
 var KEEP = 200; // giữ 200 bản mới nhất mỗi loại, bản cũ hơn chuyển vào Thùng rác
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     var data = JSON.parse(e.postData.contents);
-    if (SECRET.indexOf('DAN_') === 0 || data.secret !== SECRET) return reply({ ok: false, error: 'bad_secret' });
+    if (!SECRET || data.secret !== SECRET) return reply({ ok: false, error: 'bad_secret' });
     lock.waitLock(20000);
     var folder = DriveApp.getFolderById(FOLDER_ID);
     var names = data.files.map(function (f) {
